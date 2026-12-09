@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- GitHub Pages sirve este fichero para cualquier ruta que no existe.
+         Las rutas /r/{token} (QR del parabrisas) muestran la página para avisar
+         al dueño del vehículo; el resto, un 404 normal. -->
+    <meta name="robots" content="noindex">
+    <title>WarnApp</title>
+    <link rel="icon" href="/resources/images/logo.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1f2023 0%, #2d3034 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .card {
+            max-width: 460px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(252, 211, 77, 0.25);
+            border-radius: 20px;
+            padding: 36px 28px;
+        }
+        .logo { width: 84px; height: 84px; border-radius: 20px; margin-bottom: 20px; }
+        h1 { font-size: 24px; margin-bottom: 12px; }
+        p { font-size: 16px; line-height: 1.55; opacity: 0.88; margin-bottom: 14px; }
+        .examples { font-size: 14px; opacity: 0.7; margin-bottom: 26px; }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            margin-top: 12px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .btn-primary { background: linear-gradient(135deg, #FCD34D 0%, #F59E0B 100%); color: #1f2023; }
+        .btn-store { background: rgba(255, 255, 255, 0.08); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.2); }
+        .hint { font-size: 13px; opacity: 0.6; margin-top: 22px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Página del QR del parabrisas -->
+    <main id="qr" class="card hidden">
+        <img class="logo" src="/resources/images/logo.png" alt="WarnApp">
+        <h1 data-i18n="title">Este vehículo está protegido con WarnApp</h1>
+        <p data-i18n="body">¿Ves algo que su dueño debería saber? Avísale al momento y sin compartir datos personales.</p>
+        <p class="examples" data-i18n="examples">Luces encendidas, una ventanilla abierta, un golpe, la grúa…</p>
+        <a id="open-app" class="btn btn-primary" href="#" data-i18n="open">Avisar con WarnApp</a>
+        <a class="btn btn-store" href="https://apps.apple.com/us/app/warnapp-by-parresoft9/id6753220888">App Store</a>
+        <a class="btn btn-store" href="https://play.google.com/store/apps/details?id=dev.parresoft9.warnapp">Google Play</a>
+        <p class="hint" data-i18n="hint">Si ya tienes la app y no se abre, vuelve a escanear el QR después de instalarla.</p>
+    </main>
+
+    <!-- 404 normal -->
+    <main id="not-found" class="card hidden">
+        <img class="logo" src="/resources/images/logo.png" alt="WarnApp">
+        <h1 data-i18n="nfTitle">Esta página no existe</h1>
+        <a class="btn btn-primary" href="/" data-i18n="home">Ir a WarnApp</a>
+    </main>
+
+    <script>
+        (function () {
+            var texts = {
+                en: {
+                    title: 'This vehicle is protected by WarnApp',
+                    body: 'Notice something its owner should know? Let them know right away, without sharing any personal data.',
+                    examples: 'Lights left on, a window open, a dent, the tow truck…',
+                    open: 'Report with WarnApp',
+                    hint: 'If you already have the app and it does not open, scan the QR again after installing it.',
+                    nfTitle: 'This page does not exist',
+                    home: 'Go to WarnApp'
+                }
+            };
+            var lang = (navigator.language || 'es').slice(0, 2);
+            var dict = texts[lang];
+            if (dict) {
+                document.documentElement.lang = lang;
+                document.querySelectorAll('[data-i18n]').forEach(function (el) {
+                    var value = dict[el.getAttribute('data-i18n')];
+                    if (value) el.textContent = value;
+                });
+            }
+
+            // /renovar/{slotId}: GitHub Pages no tiene esa ruta, así que se pinta la
+            // página de /renovar/ tal cual; ella misma lee el slotId de la URL.
+            if (/^\/(?:warnapp-web\/)?renovar\/[^/]+/.test(window.location.pathname)) {
+                fetch('/renovar/')
+                    .then(function (response) { return response.text(); })
+                    .then(function (page) {
+                        document.open();
+                        document.write(page);
+                        document.close();
+                    });
+                return;
+            }
+
+            // /r/{token}: solo se usa el token opaco; la matrícula nunca va en la URL.
+            var match = window.location.pathname.match(/^\/(?:warnapp-web\/)?r\/([A-Za-z0-9_-]+)\/?$/);
+            if (!match) {
+                document.getElementById('not-found').classList.remove('hidden');
+                return;
+            }
+            var token = match[1];
+            document.getElementById('qr').classList.remove('hidden');
+
+            // Si la app está instalada, este enlace la abre con el aviso precargado.
+            // En Android, un intent:// lleva a Google Play si la app no está.
+            var isAndroid = /Android/i.test(navigator.userAgent);
+            var appLink = isAndroid
+                ? 'intent://r/' + token + '#Intent;scheme=warnapp;package=dev.parresoft9.warnapp;' +
+                  'S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=dev.parresoft9.warnapp') + ';end'
+                : 'warnapp://r/' + token;
+            document.getElementById('open-app').setAttribute('href', appLink);
+        })();
+    </script>
+</body>
+</html>

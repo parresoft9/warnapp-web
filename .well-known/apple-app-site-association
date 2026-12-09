@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["8627UDY9KC.dev.parresoft9.warnapp", "8627UDY9KC.dev.parresoft9.warnapp.dev"],
+        "components": [
+          { "/": "/r/*", "comment": "QR del parabrisas: avisar a un vehículo" },
+          { "/": "/renovar/*", "comment": "Renovar una plaza" },
+          { "/": "/registrar*", "comment": "Registrar un vehículo" }
+        ]
+      }
+    ]
+  }
+}
